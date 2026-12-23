@@ -88,7 +88,7 @@ def severity_only(binary):
 binary=path.read_bytes()
 assert severity_only(binary),"missing severity native or stale eligibility writes"
 assert b"INJURY_ANIMATION_TRIAL" not in binary and b"hookInstall" not in binary
-assert b"simResolve" not in binary and b"0.3.0 ready." in binary
+assert b"simResolve" not in binary and b"0.3.1 ready." in binary
 assert not severity_only(binary+(0xE734F08A346BFE06).to_bytes(8,"little"))
 assert not severity_only(binary.replace((0xA7167B7E74C34F7E).to_bytes(8,"little"),b""))
 plugin=pefile.PE(str(path))

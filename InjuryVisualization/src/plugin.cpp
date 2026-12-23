@@ -146,7 +146,9 @@ struct Slot {
     }
     void update(Actor a,bool ai,Motion m,U now){
         if(!(a==actor))reset("entity");
-        if(!a)return;
+        // Only Jason opts into the pose, whether controlled or accompanying Lucia.
+        // life::tick still protects both characters independently of this slot.
+        if(!a || a.name!=Jason)return;
         U hp=api::health(a.ped),maximum=api::maxHealth(a.ped);
         if(!hp || !maximum || L(hp)*100>=L(maximum)*95 || callFault){
             if(actor)reset("recovered");
@@ -261,7 +263,7 @@ void run(){
     if(enabled){
         life::init();
         enabled=life::installed;
-        if(enabled)trace("0.3.0 ready. VISE reserve active, floor=25, below 95% severe injury 1.0.");
+        if(enabled)trace("0.3.1 ready. VISE reserve active, floor=25, Jason only below 95% severe injury 1.0.");
         else trace("reserve unavailable, plugin disabled");
     }
     for(;;){
@@ -281,7 +283,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* api,vise_plugin_info_v1* info){
     if(!info)return VISE_ERR_INVALID_ARG;
     if(!vise_host_compatible(api))return VISE_ERR_ABI_MISMATCH;
     if(!api->query_capability || !api->register_hook)return VISE_ERR_NOT_SUPPORTED;
-    *info={sizeof(*info),VISE_ABI_MAJOR,VISE_ABI_MINOR,{"InjuryVisualization",19},{"0.3.0",5},{"Local",5}};
+    *info={sizeof(*info),VISE_ABI_MAJOR,VISE_ABI_MINOR,{"InjuryVisualization",19},{"0.3.1",5},{"Local",5}};
     iv::host=api;
     return VISE_OK;
 }

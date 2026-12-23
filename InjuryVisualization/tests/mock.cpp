@@ -101,7 +101,7 @@ API void unloadHandlerRegister(HMODULE h,void (*fn)()){owner=h;cleanup=fn;}
 API void scriptWait(DWORD delay){s.wait=delay;SwitchToFiber(mainFiber);}
 API void logLine(const char* msg){
     CHECK(!strncmp(msg,"[Injury] ",9));
-    if(strstr(msg,"0.3.0 ready. VISE reserve active"))++s.ready;
+    if(strstr(msg,"0.3.1 ready. VISE reserve active"))++s.ready;
     if(strstr(msg,"clip=MATCH"))++s.hits;
     if(strstr(msg,"clip=UNIDENTIFIED"))++s.misses;
     if(strstr(msg,"arms ")){
@@ -201,6 +201,7 @@ API L* nativeCall(){
     case ids::speed:return ret(0x3f800000);
     case ids::readBool:CHECK(arg[2]==key);return ret(p.code);
     case ids::injure:
+        CHECK(hero(U(arg[0]))==0x072B3FF4); // Never set or clear Lucia's native request.
         CHECK(argcells==4 && arg[3]==0x3f800000u);
         if(arg[2]){
             CHECK(arg[2]==1 && !p.inside && !p.entering && p.foot && !p.input);
@@ -238,7 +239,7 @@ static void openTest(const wchar_t* path){
     host.query_capability=capability;host.register_hook=registerReserve;
     if(!s.missingHost){
         CHECK(init(&host,&info)==VISE_OK && info.name.len==19 && info.version.len==5);
-        CHECK(!memcmp(info.name.data,"InjuryVisualization",19) && !memcmp(info.version.data,"0.3.0",5));
+        CHECK(!memcmp(info.name.data,"InjuryVisualization",19) && !memcmp(info.version.data,"0.3.1",5));
     }
     script=CreateFiber(0,runFiber,nullptr);CHECK(script);
 }
@@ -280,6 +281,14 @@ API void exercise(const wchar_t* path,int simulate){
         openTest(path);tick();CHECK(s.wait==10000 && !j.sets);closeTest();
     }
     image[0x3E90E11]=caller[0];
+    // Character identity, not player/partner slot, decides animation eligibility.
+    openTest(path);s.player=2;s.partner=false;sim[2].hp(95);tick(40);
+    sim[2].hp(94);tick(40);CHECK(clean(l) && !l.sets && !l.clears);
+    hit(2,0);tick(40);CHECK(sim[2].pool.current==25 && sim[2].rate()==0 && clean(l) && !l.sets);
+    sim[2].hp(100);tick();sim[2].hp(94);tick();CHECK(clean(l) && !l.sets);
+    l.input=0x3f800000u;tick(40);cleanup();
+    CHECK(l.input==0x3f800000u && !l.clears && sim[2].rate()==1);closeTest();
+    puts("PASS Lucia solo 95/94, 25 HP floor, recharge, foreign injury preserved");
     openTest(path);s.partner=false;tick(40);CHECK(j.input && !j.dict);
     j.entering=true;tick();CHECK(clean(j));j.entering=false;j.inside=true;j.foot=false;
     tick(100);CHECK(clean(j) && j.sets==1);
@@ -287,17 +296,17 @@ API void exercise(const wchar_t* path,int simulate){
     closeTest();
     openTest(path);j.inside=l.inside=true;tick(100);CHECK(clean(j)&&clean(l));
     j.inside=false;tick(40);CHECK(j.input && clean(l));
-    l.inside=false;tick(4);CHECK(l.input);
+    l.inside=false;tick(4);CHECK(clean(l) && !l.sets);
     l.inside=true;tick(40);CHECK(clean(l) && j.input);closeTest();
     openTest(path);s.partner=false;j.inside=true;j.dict=hurtCar;j.part=stationary;tick(80);
     cleanup();CHECK(!j.sets && j.dict==hurtCar);closeTest();
     puts("PASS no vehicle poses or forced injury, companion exclusion, native poses untouched, foot recovery");
     openTest(path);s.move=0;l.ownMove=2;tick(34);
-    CHECK(j.input==0x3f800000u && l.input==0x3f800000u && !j.output && !l.output && !j.board && !l.board && !j.dict && !l.dict);
-    j.dict=idle;j.part=left;l.dict=run;l.part=right;tick(10);CHECK(j.input==0x3f800000u && l.input==0x3f800000u);
+    CHECK(j.input==0x3f800000u && !l.input && !j.output && !l.output && !j.board && !l.board && !j.dict && !l.dict);
+    j.dict=idle;j.part=left;l.dict=run;l.part=right;tick(10);CHECK(j.input==0x3f800000u && !l.input);
     s.move=4;tick(6);CHECK(j.sets==1);
     s.move=1;tick(15);CHECK(j.dict==idle && j.sets==1);
-    s.move=2;tick(59);CHECK(j.sets==1 && l.sets==1 && j.input==0x3f800000u);
+    s.move=2;tick(59);CHECK(j.sets==1 && !l.sets && j.input==0x3f800000u);
     j.dict=walk;j.part=right;tick(10);CHECK(j.input==0x3f800000u && j.sets==1);
     s.partner=false;tick();CHECK(!l.input && l.dict==run);
     flag=1;tick();CHECK(!j.input && j.dict==walk);closeTest();
@@ -310,7 +319,7 @@ API void exercise(const wchar_t* path,int simulate){
     }
     puts("PASS native idle/walk/run/sprint, 180s no resubmission, 3 tick rates, clock wrap, observer never stops gestures");
     openTest(path);sim[1].pool.limit=120;sim[1].hp(114);sim[2].pool.limit=130;sim[2].hp(123);
-    tick(42);CHECK(clean(j) && l.input && !l.dict);
+    tick(42);CHECK(clean(j) && clean(l) && !l.sets);
     sim[1].hp(113);sim[2].hp(124);tick(5);CHECK(j.input && !j.dict && clean(l));
     sim[1].hp(120);tick();CHECK(clean(j));closeTest();
     openTest(path);sim[1].hp(100);j.inside=true;tick(45);CHECK(!j.dict && clean(j));
@@ -365,24 +374,25 @@ API void exercise(const wchar_t* path,int simulate){
         openTest(path);tick();s.loading=true;tick();hit(1,0);CHECK(sim[1].pool.current==0 && sim[1].rate()==1);closeTest();
         puts("PASS simulated pre-commit floor, lethal hits, third-party isolation, recharge ownership and cleanup");
     }
-    openTest(path);s.match=true;tick(80);CHECK(s.hits==1 && s.misses>=2);
-    s.match=false;tick(25);CHECK(s.hits==1 && s.misses>=3);
+    // Jason's pre-request baseline, then one loss of his matched clip.
+    openTest(path);s.match=true;tick(80);CHECK(s.hits==1 && s.misses==1);
+    s.match=false;tick(25);CHECK(s.hits==1 && s.misses==2);
     s.match=true;tick(30);CHECK(s.hits==2);closeTest();
     openTest(path);flag=1;tick(50);CHECK(!j.sets);flag=0;
-    s.now=0xfffff900u;tick(30);CHECK(!j.sets);tick();CHECK(j.input && l.input);
+    s.now=0xfffff900u;tick(30);CHECK(!j.sets);tick();CHECK(j.input && clean(l));
     s.move=0;tick(1000);s.move=2;tick(500);s.move=3;tick(500);
-    CHECK(j.sets==1 && l.sets==1 && l.input);
-    j.output=0;tick(800);CHECK(j.sets==1 && l.sets==1);
+    CHECK(j.sets==1 && !l.sets && clean(l));
+    j.output=0;tick(800);CHECK(j.sets==1 && !l.sets);
     s.player=2;s.move=2;tick();CHECK(clean(j)&&clean(l));
-    tick(30);CHECK(l.input && j.input);tick(750);CHECK(j.sets==2 && l.sets==2);
+    tick(30);CHECK(clean(l) && j.input);tick(750);CHECK(j.sets==2 && !l.sets && !l.clears);
     closeTest();
     openTest(path);tick(31);j.output=0;tick(150);CHECK(j.sets==1);closeTest();
     openTest(path);tick(80);j.output=0x3f800000;tick(4);flag=1;tick(40);
     CHECK(j.sets==1 && clean(j)&&clean(l));closeTest();
-    openTest(path);j.input=0x3f000000;tick(100);CHECK(!j.sets && l.input);closeTest();
+    openTest(path);j.input=0x3f000000;tick(100);CHECK(!j.sets && clean(l));closeTest();
     openTest(path);tick(40);j.input=0x3f000000;tick(60);CHECK(j.sets==1 && j.input==0x3f000000 && !j.board && !j.clears);closeTest();
     for(int k=0;k<10;k++){
-        openTest(path);tick(36);CHECK(j.input && l.input && !j.dict && !l.dict);
+        openTest(path);tick(36);CHECK(j.input && clean(l) && !j.dict);
         switch(k){
         case 0:flag=1;break;case 1:s.switching=true;break;case 2:s.visible=false;break;
         case 3:s.paused=true;break;case 4:s.loading=true;break;case 5:j.alive=false;break;
@@ -391,8 +401,8 @@ API void exercise(const wchar_t* path,int simulate){
         tick();CHECK(clean(j) && clean(l));closeTest();
     }
     openTest(path);s.rejectInjury=true;tick(100);
-    CHECK(clean(j) && clean(l) && j.sets==1 && !j.clears && l.sets==1);closeTest();
-    openTest(path);j.input=0x3f800000u;tick(40);CHECK(!j.sets && l.input);
+    CHECK(clean(j) && clean(l) && j.sets==1 && !j.clears && !l.sets);closeTest();
+    openTest(path);j.input=0x3f800000u;tick(40);CHECK(!j.sets && clean(l));
     cleanup();CHECK(j.input==0x3f800000u && !j.clears && clean(l));closeTest();
     openTest(path);tick(40);j.input=0;tick(20);CHECK(clean(j) && j.sets==1 && !j.clears);closeTest();
     puts("PASS foreign requests, engine rejection, release and no resubmission");
@@ -400,7 +410,7 @@ API void exercise(const wchar_t* path,int simulate){
     j.board=1;tick(220);cleanup();
     CHECK(j.sets==1 && j.clears==1 && !j.input && j.board && l.board);closeTest();
     openTest(path);s.takeover=true;tick(80);
-    CHECK(j.board && l.board && !j.input && !l.input && j.sets==1 && j.clears==1 && l.clears==1);closeTest();
+    CHECK(j.board && !l.board && !j.input && !l.input && j.sets==1 && j.clears==1 && !l.clears);closeTest();
     openTest(path);l.code=1;tick(40);j.code=1;tick(40);cleanup();
     CHECK(j.code && l.code && !j.input && j.clears==1 && !l.sets);closeTest();
     puts("PASS mission injury flags read-only before, during and after request");
@@ -424,7 +434,7 @@ API void exercise(const wchar_t* path,int simulate){
     openTest(path);s.missingArm=true;tick(80);CHECK(!s.arms && j.input);closeTest();
     puts("PASS arm telemetry, motion windows, invalid bones, optional natives and fall guard isolation");
     openTest(path);tick(31);s.partner=false;tick();CHECK(j.input && clean(l));
-    s.partner=true;tick();CHECK(l.input);cleanup();CHECK(clean(j) && clean(l));closeTest();
+    s.partner=true;tick();CHECK(j.input && clean(l));cleanup();CHECK(clean(j) && clean(l));closeTest();
     VirtualFree(image,0,MEM_RELEASE);CHECK(ConvertFiberToThread());
     puts("PASS Windows load, 200s injury state, engine suppression, no retries, foreign value, ABI, role swap, timer wrap, mission, transitions, conflicts, readback, cleanup and detach");
 }

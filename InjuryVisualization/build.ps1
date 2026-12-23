@@ -28,7 +28,7 @@ try {
     } finally {Pop-Location}
     $hash=(Get-FileHash -LiteralPath build/InjuryVisualization.dll).Hash
     if($hash -ne (Get-FileHash -LiteralPath build/mock/InjuryVisualization.asi).Hash){throw 'Host test mismatch'}
-    Write-Output "InjuryVisualization 0.3.0 SHA256 $hash"
+    Write-Output "InjuryVisualization 0.3.1 SHA256 $hash"
 } finally {
     $env:TEMP=$oldGtaTemp
     $env:TMP=$oldGtaTmp
