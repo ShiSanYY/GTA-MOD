@@ -1,0 +1,11 @@
+-- Verify the VISE ABI with the official offline Luau host.
+local T=require("vise_test")
+T.test("objective blip packed coordinates and existence check",function()
+    T.fake("MAP::BLIP_ADD_FOR_COORDS","i32",44)
+    T.fake("MAP::DOES_BLIP_EXIST","b",true)
+    local h=vise.native.call("MAP::BLIP_ADD_FOR_COORDS","u32,v3->i32",42,2023.9,337.8,0)
+    T.equal(h,44)
+    T.truthy(vise.native.call("MAP::DOES_BLIP_EXIST","i32->b",h))
+    local c=T.calls("MAP::BLIP_ADD_FOR_COORDS","u32,v3")
+    T.equal(#c,1);T.equal(c[1][1],42);T.near(c[1][2].x,2023.9,.001);T.near(c[1][2].y,337.8,.001)
+end)

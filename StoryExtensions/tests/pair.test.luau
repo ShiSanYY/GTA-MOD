@@ -1,0 +1,6 @@
+local T=require("vise_test")
+T.test("both phone scripts initialized",function()
+  T.wait(300)
+  T.logged("helpme: loaded, version 1.1.0 zh-CN.1")
+  T.logged("0.3.0 fix2 ready display=page")
+end)

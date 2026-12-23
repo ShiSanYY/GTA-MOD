@@ -1,0 +1,25 @@
+# The Contractor by ZazaTsar: licence and additional terms
+
+Copyright (C) 2026 ZazaTsar.
+
+## The program: GPL-3.0-only
+
+The mod (its scripts, the source and builds of its plugins `contractor-dress.asi` and `contractor-pay.asi`, its build tools and installer, and the in-game pictures in scripts\lib) is free software. You can redistribute it and/or modify it under the terms of the **GNU General Public License, version 3 only** (LICENSE.txt), together with the additional terms below. It comes with no warranty, as the licence says.
+
+## Additional terms (GPL-3.0, section 7)
+
+As permitted by section 7 of the GNU GPL version 3, the following terms are added for the material ZazaTsar holds the copyright to:
+
+1. **Credit stays (section 7(b)).** Any copy or modified version must keep the author notice "The Contractor by ZazaTsar" and the copyright line above in its licence and readme files. Any version that shows credits or an about screen must keep the line "Based on The Contractor by ZazaTsar".
+2. **Changed versions are marked (section 7(c)).** A modified version must say clearly, in its readme and on its download page, that it is changed from the original and by whom. It must not be presented as the original or as made or endorsed by ZazaTsar.
+3. **No use of the name or logo (sections 7(c) and 7(e)).** No rights are granted to the names "The Contractor by ZazaTsar" and "ZazaTsar", or to the cicada logo, as a trademark. A modified version you distribute must use a different name and replace the cicada phone tile and logo with its own. You may still say truthfully that it is "based on The Contractor by ZazaTsar".
+
+Under section 7, you may not remove these terms from copies of this material.
+
+## Not covered by the GPL
+
+The website and promotional media in this repository are **not** part of the program and are **not** under the GPL. That covers `index.html`, `img/`, `video/`, `assets/` and the gameplay screenshots and videos. They are © 2026 ZazaTsar, all rights reserved. You may link to them, and share them unchanged to talk about the mod. Please don't reuse them to promote another mod.
+
+## Third-party parts
+
+VISE, the VI Script Extender, and its helper libraries, and Luau are under the MIT licence (files\licenses). `contractor-helper.bin` is the Drug Dealer mod's plugin `drug-inv.asi` under another file name, and belongs to that mod. The source and a list of every file: https://github.com/ZazaTsar/the-contractor

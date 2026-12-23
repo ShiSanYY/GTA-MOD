@@ -1,0 +1,40 @@
+# 杀手系统 · 无名
+
+Based on The Contractor by ZazaTsar. Copyright (C) 2026 ZazaTsar.
+
+AssassinSystem 项目以 [The Contractor v2.0 beta 9](https://github.com/ZazaTsar/the-contractor/releases/tag/v2.0-beta.9) 主脚本为基础修改，使用独立名称及图标。手机与委托改编代码按 [GPL-3.0-only](contract/licenses/LICENSE.txt) 和 [附加条款](contract/licenses/ADDITIONAL-TERMS.txt) 提供完整源码。第三方运行库和辅助插件单独导入。
+
+日常版 0.6.10 已安装，维护源码位于 contract/scripts。快艇目标确认后立即显示跟随红点，异常位置会重新核对。详见[海上目标维护记录](research/contract.md)。
+
+每轮提供一单普通暗杀和一单《生化泄露》，列表顺序随机，同时只能接一单。完成后可立即接取下一单。普通暗杀有 27 份模板，报酬每人 500～2000，部分委托有两名目标。击杀方式和距离不限。关闭 VISE 角色生成时只提供普通暗杀。旧远程狙击任务已停用，原有生涯记录保留。
+
+随机任务点以预览时主角位置为圆心。普通暗杀 800～2500 米，《生化泄露》1000～3000 米。固定场景保留原坐标。距离按水平直线计算，手机显示取整至十米。远处导航数据暂不可用时，从范围内选地标并在抵达前确认地面，最多修正 80 米。备用坐标取自本机 Kerosene 的 locations.txt，筛选并重新整理了 gtadb.org 和贡献者的 [GTA VI Landmarks Data](https://map.gtadb.org)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。
+
+《生化泄露》随机生成 5～15 只丧尸，限时 20 分钟，无保镖。丧尸在最终选点半径 30 米内生成，不按人流总数改道。创建前检查实际落点的地面和水位，周围 4 米有人时就近换点。暂时没有空位则等候重查，原任务时限继续。最后一只激活后，目标提示显示方位、水平距离及明显高低差，同时复核红点。每只丧尸取得句柄后启用游戏原生的仅玩家伤害设置。全灭后一次支付 2500～7500。小游戏中的三种基础模型与服装组成 26 套候选造型，同一单不重复抽取相同组合。原生模型及战斗调用参考 [Leonida Undead](https://github.com/ssyst3mfr/leonida-undead/blob/HEAD/src/zombie.cpp)，见 [MIT 许可](contract/licenses/Leonida-Undead.txt)。无需安装额外丧尸插件。0.6.8 已通过用户在独立环境中的玩法验收。
+
+已汉化无名应用及任务提示。任务结束后保留现场尸体，确认接取《生化泄露》时立即疏散原任务点半径 200 米内已加载的人类 NPC，任务期间继续处理新进入的人和仍停在原地的人。追出任务区域的丧尸周围仍保留 30 米恐慌范围。警察无法脱离且附近有丧尸时允许还击。对主角直接击杀的任务目标、护卫及丧尸，按本次击杀前后的个人犯罪档案变化进行修正，不调整警方通缉。具体边界和验证状态见开发说明。
+
+步行自由探索时拿出手机，选择「无名」或按 Q / RB。驾驶、乘车或停车时不可打开。上车后关闭菜单，保留任务和导航。
+
+## 正式安装与回退
+
+直接使用日常 VODKA 启动器。E:\GTA\VODKA 下的 scripts\wuming.luau 由 VISE 0.9.5 加载。plugins 中保留原有 Kerosene、BlackGear、NativeAutoDrive 和 Kerosene 个人配置，mods 中保留原生 DLL。首次正式结算会建立独立的 scripts\.data\wuming.json。0.6.10 已通过离线验证，快艇生成和地图标记尚待实机确认。
+
+**仅回退 0.6.10**　正常退出游戏，核对 E:\GTA\GTA6-UserData\Backups\AssassinSystem-0.6.10\update.json。仅当四个正式脚本的 SHA-256 等于 after、备份等于 before 时，按相对路径将四个脚本恢复到 E:\GTA\VODKA，最后复制 scripts\wuming.luau。按 release-0.6.9.json 校验旧版。不要改动 scripts\.data、加载器或其他插件。源码和 Verify-Release.ps1 对应 0.6.10，回退后会报告版本差异。AssassinSystem-0.6.9 内为更早的任务池改动，不能用于单独回退快艇修复。
+
+**旧加载器回退**　原 ViceHook 0.13.0、迁移前文件清单和独立测试中的个人数据差异保存在 E:\GTA\GTA6-UserData\Backups\AssassinSystem-0.6.8。original 目录也是其他项目独立测试的依赖。Restore-Previous.ps1 只针对初次迁移，遇到后来安装的负伤动画等新依赖会停止。需要恢复迁移前环境时，退出游戏，在本项目目录用 PowerShell 7 运行 `.\Restore-Previous.ps1` 检查，确认要停用无名及 VISE 后执行 `.\Restore-Previous.ps1 -Apply`。新装脚本、插件或文件版本差异可能需要人工核对。回退保留现有个人设置与进度。
+
+## 验证与维护
+
+- 手机正式源码在 contract。使用 PowerShell 7 执行 Build-App.ps1 -CheckOnly 做离线回归，执行 Verify-Release.ps1 校验已安装文件和正式两单规则。两者均不启动游戏。详见[维护记录](research/contract.md)。
+- 正式环境不安装早期随机追杀 ASI、观察工具、调试配置或测试进度。src、app、tests 以及对应的构建脚本保留用于历史回归。原测试入口已退役。
+- build/route-scripts 是其他项目仍使用的游戏脚本参考。不得将其当作普通构建缓存删除。游戏资源、原始脚本导出、存档、日志和测试副本不随 MOD 分发。
+
+## 资料与署名
+
+- src/wallet.inc 中的版本签名与钱包接口参考 Kerosene 0.10.1 的 src/wallet.cpp，见 [MIT 许可](NOTICE-Kerosene.txt)。入口匹配仅证明版本对应，交易结果仍需实测。
+
+- [ViceHook 0.13.0 SDK](https://github.com/0x000NULL/vicehook/blob/v0.13.0/sdk/inc/main.h) 用于插件接口、观察回调和故事模式支持范围。
+- [ScriptHook VI NativeDB](https://github.com/modpapi/scripthook-vi) 由 modpapi 提供，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。从本机 OpenRage 合并表选取并简化名称、编号和参数数量。
+- [GTA VI Landmarks Data](https://map.gtadb.org) 由 gtadb.org 和贡献者提供，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。从本机 Kerosene locations.txt 选取 7 个近似地点并重新分类。模型和武器候选参考本机 Kerosene 清单，模型键使用工作区 BlackGear 的计算方法。
+

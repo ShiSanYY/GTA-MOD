@@ -1,0 +1,16 @@
+LIBRARY ViceHook.dll
+EXPORTS
+    scriptRegister
+    scriptUnregister
+    unloadHandlerRegister
+    scriptWait
+    nativeInit
+    nativePush64
+    nativeCall
+    nativeExists
+    getGameVersion
+    getHookVersion
+    gameStoryKnown
+    gameInView
+    getGameImage
+    logLine

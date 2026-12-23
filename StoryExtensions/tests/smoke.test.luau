@@ -1,0 +1,5 @@
+local T=require("vise_test")
+T.test("real script loads with VISE",function()
+    T.wait(40)
+    T.logged("helpme: loaded, version 1.1.0 zh-CN.1")
+end)
