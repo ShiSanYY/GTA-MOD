@@ -45,14 +45,20 @@ int main(){
     auto* nt=reinterpret_cast<IMAGE_NT_HEADERS64*>(buf+reinterpret_cast<IMAGE_DOS_HEADER*>(buf)->e_lfanew);
     auto& code=*IMAGE_FIRST_SECTION(nt);
     DWORD stamp=nt->FileHeader.TimeDateStamp,size=nt->OptionalHeader.SizeOfImage;
-    assert(size==0x5034000 && code.VirtualAddress+code.SizeOfRawData<size);
+    assert(size==0x50d5000 && code.VirtualAddress+code.SizeOfRawData<size);
     auto mem=(unsigned char*)VirtualAlloc(nullptr,size,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
     assert(mem && SetFilePointer(file,code.PointerToRawData,nullptr,FILE_BEGIN)!=INVALID_SET_FILE_POINTER);
     assert(ReadFile(file,mem+code.VirtualAddress,code.SizeOfRawData,&n,nullptr) && n==code.SizeOfRawData);
     CloseHandle(file);delete[] buf;
     assert(resolve(mem,stamp,size)==(volatile LONG*)(mem+sensRva));
     assert(!resolve(mem,stamp+1,size) && !resolve(mem,stamp,size-1));
-    for(auto off:{0x35c190,0xfe9ef8,0x1045f2d}) {
+    // Refuse a stale or mistyped sensitivity location, even if all three byte checks match.
+    for(auto end:{0x2d4be0+6,0x1015e88+6,0x108cd9d+8}) {
+        int32_t displacement;
+        memcpy(&displacement,mem+end-4,sizeof displacement);
+        assert(size_t(end+displacement)==sensRva);
+    }
+    for(auto off:{0x2d4be0,0x1015e88,0x108cd9d}) {
         mem[off]^=1;assert(!resolve(mem,stamp,size));mem[off]^=1;
     }
     VirtualFree(mem,0,MEM_RELEASE);

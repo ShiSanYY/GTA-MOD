@@ -5,9 +5,9 @@ if($PSScriptRoot -ine 'E:\GTA\ModsDev\AimTuning'){throw 'Unexpected project path
 $r='E:\GTA\VODKA'
 $file="$r\plugins\AimTuning.asi"
 $src="$PSScriptRoot\dist\AimTuning.asi"
-$prior='86B58986034844C1036DECCFA1F18B6BD57FD62CC7F7D5788EC63697C617A94D'
-$backup='E:\GTA\GTA6-UserData\Backups\AimTuning-before-0.1.3'
-$sha='D6CB989BF51AD68C51B50AAF4CA8C36078438A90270F694919A4E319E6CCCE1D'
+$prior='D6CB989BF51AD68C51B50AAF4CA8C36078438A90270F694919A4E319E6CCCE1D'
+$backup='E:\GTA\GTA6-UserData\Backups\AimTuning-before-0.1.4'
+$sha='25B9424914B3A79ABF78E0D495C13CF10813F80184A7A523B5891D057982A71D'
 $receipt="$PSScriptRoot\installation.json"
 $config=Get-Content -LiteralPath "$env:APPDATA\app.skuza.vodka\launcher-config.json" -Raw | ConvertFrom-Json
 if($config.paths.larpExe -ine "$r\vodka.exe" -or $config.paths.gameDir -ine 'E:\GTA\GTA6-UserData\Game-Plugins'){throw 'Launcher target changed'}
@@ -50,7 +50,7 @@ if($Action -eq 'Rollback'){
     if($saved.sha256 -ine $prior -or $saved.path -ine $file){throw 'Invalid rollback record'}
     Set-VerifiedVersion "$backup\AimTuning.asi" $sha $prior
     Copy-Item -LiteralPath "$backup\installation.json" -Destination $receipt
-    'Restored 0.1.2'
+    'Restored 0.1.3'
     return
 }
 if($Action -eq 'Restore'){
@@ -63,7 +63,7 @@ if($Action -eq 'Restore'){
     'Removed only AimTuning.asi'
     return
 }
-Confirm-File "$r\vodka.exe" '815b6ab5012f08f1cb6d917ce56204da7303aa794b2c5ef74b22354ab74ecb87'
+Confirm-File "$r\vodka.exe" 'b9df5fb8354f0c940c2549e86c330996f026f0b571927f3e58c8b7a2148aa346'
 Confirm-File "$r\vise_core.dll" 'e6be3dd322d589592863e6fe5fc70bd42a1553fd83cb18dc6ecc103776349cf3'
 $ini=Get-Content -LiteralPath "$r\bindings.ini" -Raw
 foreach($pair in 'NativeAim\s*=\s*1','Enabled\s*=\s*1','LT\s*=\s*Mouse2'){
@@ -86,7 +86,7 @@ if($Action -eq 'Install'){
         [IO.File]::Copy($src,$file,$false)
         Confirm-File $file $sha
     }
-    [ordered]@{version='0.1.3';path=$file;before='absent';sha256=$sha;installed=(Get-Date -Format o);
+    [ordered]@{version='0.1.4';path=$file;before='absent';sha256=$sha;installed=(Get-Date -Format o);
         bindings=(Get-FileHash "$r\bindings.ini").Hash;previous=$backup;rollback='manage.ps1 Rollback'} |
         ConvertTo-Json | Set-Content -LiteralPath $receipt -Encoding utf8
 }

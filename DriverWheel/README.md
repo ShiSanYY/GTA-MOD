@@ -1,6 +1,6 @@
 # DriverWheel 0.1.0（已验收）
 
-适用 Xbox Series 1.0.2.1、VODKA 0.9.0、VISE 0.9.5，使用本机 Tab、Mouse1/2、键盘驾驶。仅正式 plugins 中的 DriverWheel.asi 运行。启动后重绑按键或 F5 临时改为步行映射未覆盖，建议使用默认驾驶模式测试。
+适用 Xbox Series 1.0.2.1、VODKA 0.9.1、VISE 0.9.5，使用本机 Tab、Mouse1/2、键盘驾驶。仅正式 plugins 中的 DriverWheel.asi 运行。启动后重绑按键或 F5 临时改为步行映射未覆盖，建议使用默认驾驶模式测试。
 
 普通驾驶位打开 Tab 装备轮盘，左键下一件、右键上一件。驾驶模式将鼠标从油门和刹车排除，轮盘打开时又禁用了车内射击和瞄准，导致两键没有回到扳机输入。可对照 [VODKA 0.9.0 键鼠处理](https://github.com/skuza-oss/vodka/blob/v0.9.0/crates/larp-hle/src/modules/gameinput/mnk.rs)。同版测试 driving_radial_wheel_uses_literal_buttons_without_lean_or_fire 预期左键没有扳机值，未覆盖鼠标切换道具。
 

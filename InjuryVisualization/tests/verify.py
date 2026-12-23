@@ -13,7 +13,7 @@ def digest(path):
 # Target the installed VISE profile, never a test launcher or stale ViceHook log.
 assert digest(runtime/"ViceHook.dll")=="4DCA0B91E0B6816043AE2F21292849BA566F6AFBCFDD2FFD352B56145A00DE35"
 assert digest(runtime/"vise_core.dll")=="E6BE3DD322D589592863E6FE5FC70BD42A1553FD83CB18DC6ECC103776349CF3"
-assert digest(runtime/"vodka.exe")=="815B6AB5012F08F1CB6D917CE56204DA7303AA794B2C5EF74B22354AB74ECB87"
+assert digest(runtime/"vodka.exe")=="B9DF5FB8354F0C940C2549E86C330996F026F0B571927F3E58C8B7A2148AA346"
 profile=json.loads((runtime/"profiles/natives.1.0.2.1.json").read_text(encoding="utf-8-sig"))
 assert profile["build"]=="1.0.2.1"
 mapped={int(row["hash"],16):row for row in profile["natives"]}

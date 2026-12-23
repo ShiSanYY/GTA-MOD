@@ -4,7 +4,7 @@
 
 旧实机日志多次记录自动驾驶已开启，但旧测试在模拟 drawImage 调用后就算成功，无法证明画面可见。没有证据将问题归于某个具体图形驱动。新版本在 VISE HUD 渲染线程提交原始 RGBA 图层，脚本线程仅交换档位和圆环进度。原生任务结束时同步隐藏，电影模式、手动接管、缺少画布时均有回归测试。原 16 张 PNG 逐张 SHA-256 一致。独立 ViceHook、VISE 两条路径各 57 次更新，Windows 加载卸载、SDK 宿主、安装回退通过。
 
-游戏未启动。实机核对 register_hud OK 和 VISE HUD canvas OK，再观察提示是否可见、换档、长按退出和电影视角。缺少 vise-bundle.json 时 VISE 0.9.5 的 core_dll.cpp 会用 0.7.1 记录启动版本。
+正式启动日志已确认 0.2.5 加载、register_hook OK 和 register_hud OK。该轮未记录 Home 启动自动驾驶，仍需验证 VISE HUD canvas OK、提示可见、换档、长按退出和电影视角。缺少 vise-bundle.json 时 VISE 0.9.5 的 core_dll.cpp 会用 0.7.1 记录启动版本。
 
 # NativeAutoDrive 0.2.4 验证记录
 

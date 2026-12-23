@@ -25,7 +25,7 @@ if($Action -ne 'Check' -and (Get-Process -Name vodka,game_scarlett_master -Error
 if($Action -eq 'Install'){
     if((Test-Path -LiteralPath $target) -or (Test-Path -LiteralPath $record)){throw 'Existing install or record, refusing overwrite'}
     $expected=@{
-        'vodka.exe'='815B6AB5012F08F1CB6D917CE56204DA7303AA794B2C5EF74B22354AB74ECB87'
+        'vodka.exe'='B9DF5FB8354F0C940C2549E86C330996F026F0B571927F3E58C8B7A2148AA346'
         'vise_core.dll'='E6BE3DD322D589592863E6FE5FC70BD42A1553FD83CB18DC6ECC103776349CF3'
         'bindings.ini'='332B9824ADCDA2C838EF58A320AD3344BEBC88247D871A8F5D3E667CF47FF350'
     }

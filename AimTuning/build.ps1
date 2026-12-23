@@ -7,7 +7,7 @@ try {
     $r='E:\GTA\VODKA'
     $sdk='E:\GTA\ModsDev\_tools\VISE-offline-0.9.5'
     $zig='E:\GTA\ModsDev\_tools\zig-x86_64-windows-0.14.1\zig.exe'
-    if((Get-FileHash "$r\vodka.exe").Hash -ine '815b6ab5012f08f1cb6d917ce56204da7303aa794b2c5ef74b22354ab74ecb87'){throw 'Review changed VODKA before building'}
+    if((Get-FileHash "$r\vodka.exe").Hash -ine 'b9df5fb8354f0c940c2549e86c330996f026f0b571927f3e58c8b7a2148aa346'){throw 'Review changed VODKA before building'}
     $env:TEMP=$env:TMP=(New-Item -ItemType Directory -Force -Path "$PSScriptRoot\build\tmp").FullName
     $env:ZIG_GLOBAL_CACHE_DIR="$PSScriptRoot\build\global"
     $env:ZIG_LOCAL_CACHE_DIR="$PSScriptRoot\build\local"
