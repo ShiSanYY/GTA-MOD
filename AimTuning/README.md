@@ -1,4 +1,6 @@
-# AimTuning 0.1.4
+# AimTuning 0.1.5
+
+松开右键立即归还倍率。未按右键时跳过前台窗口检查。普通枪械已由瞄准镜头确认时，省去两次镜头查询。狙击和备用识别路径仍实时查询。已通过离线回归，待游戏内验证。
 
 正式版 VODKA 0.9.1、VISE 0.9.5、GTA VI 1.0.2.1。仅安装 plugins/AimTuning.asi。保持当前 NativeAim=1、LT=Mouse2，按住鼠标右键且游戏确认枪械瞄准时生效。狙击武器开镜固定保留 15%，其余枪械瞄准保留 80%。保持默认鼠标响应和镜头缩放，不额外加速、减速或平滑。原有自由视角和配置保留。镜头倍率来自游戏，数值是相对同一镜头原鼠标速度的比例。按住右键以外的切换式瞄准未覆盖。
 
@@ -14,4 +16,4 @@
 
 ## 维护
 
-PowerShell 7 执行 ./build.ps1 进行构建和离线测试，使用本机 Zig 0.14.1 和 VISE SDK，许可见 VISE.txt。./manage.ps1 Check 校验运行文件。退出正式游戏后 ./manage.ps1 Restore 仅移除与安装记录完全一致的新增插件，./manage.ps1 Install 安装已验证版本。退出正式游戏后运行 ./manage.ps1 Rollback 可恢复 0.1.3 和对应安装记录（需配套 VODKA 0.9.0）。重编版本哈希如有变化，人工复核后更新管理脚本。
+PowerShell 7 执行 ./build.ps1 进行构建和离线测试，使用本机 Zig 0.14.1 和 VISE SDK，许可见 VISE.txt。./manage.ps1 Check 校验运行文件。退出正式游戏后 ./manage.ps1 Restore 仅移除与安装记录完全一致的新增插件，./manage.ps1 Install 安装已验证版本。退出正式游戏后运行 ./manage.ps1 Rollback 可恢复 0.1.4 和对应安装记录（配套 VODKA 0.9.1）。重编版本哈希如有变化，人工复核后更新管理脚本。

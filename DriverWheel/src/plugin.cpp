@@ -63,6 +63,13 @@ struct Session {
     unsigned last=3,owned=0;
     Driver owner{};
     unsigned reports=0,skips=0;
+    template<class Key> void poll(bool focused,Key down){
+        if(!focused){sample({});return;}
+        const unsigned mouse=unsigned(down(VK_LBUTTON))+2u*unsigned(down(VK_RBUTTON));
+        // Only a fresh click can open a selection. Held buttons still use the ownership checks.
+        const bool tab=(mouse & ~last) && down(VK_TAB);
+        sample({true,tab,tab && (down('1')||down(VK_LEFT)),mouse});
+    }
     void sample(Input in){
         const unsigned pressed=in.mouse & ~last;
         last=in.mouse;
@@ -107,10 +114,7 @@ struct Session {
 void VISE_CALL tick(void*,double){
     DWORD pid=0;
     GetWindowThreadProcessId(GetForegroundWindow(),&pid);
-    if(pid!=GetCurrentProcessId()){session.sample({});return;}
-    auto down=[](int vk){return GetAsyncKeyState(vk)<0;};
-    session.sample({true,down(VK_TAB),down('1')||down(VK_LEFT),
-                    unsigned(down(VK_LBUTTON))+2u*unsigned(down(VK_RBUTTON))});
+    session.poll(pid==GetCurrentProcessId(),[](int vk){return GetAsyncKeyState(vk)<0;});
 }
 bool bindings(FILE* file){
     if(!file)return false;
@@ -156,7 +160,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host,vise_plugin_info_v1* info){
     if(!vise_host_compatible(host))return VISE_ERR_ABI_MISMATCH;
     if(!info||!host->log||!host->register_tick||!host->unregister_tick||
        !host->target_image||!host->invoke_native||!host->is_menu_open)return VISE_ERR_NOT_SUPPORTED;
-    *info={sizeof *info,VISE_ABI_MAJOR,VISE_ABI_MINOR,str("DriverWheel"),str("0.1.0"),str("Local")};
+    *info={sizeof *info,VISE_ABI_MAJOR,VISE_ABI_MINOR,str("DriverWheel"),str("0.1.1"),str("Local")};
     api=host;
     vise_target_image_info_v1 target{};
     target.size=sizeof target;
@@ -171,7 +175,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host,vise_plugin_info_v1* info){
     base=target.base_address;
     session=Session{};
     auto status=host->register_tick(host->ctx,tick,nullptr,&ticket);
-    if(status==VISE_OK)note("[DriverWheel] 0.1.0 ready: driver Tab + left next / right previous");
+    if(status==VISE_OK)note("[DriverWheel] 0.1.1 ready: driver Tab + left next / right previous");
     else note("[DriverWheel] failed to register tick",VISE_LOG_ERROR);
     return status;
 }

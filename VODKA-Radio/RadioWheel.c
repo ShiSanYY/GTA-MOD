@@ -108,6 +108,9 @@ static bool gestureAt(Gestures *g, Keys k, bool ready, UINT msg,int delta,DWORD 
 static bool armed(bool one,bool modified,bool startedWithMouse,DWORD age){
     return one&&!modified&&!startedWithMouse&&age>=450;
 }
+static bool canIdle(Route r,bool one,bool was,bool hooked,int down){
+    return !one && !was && !hooked && !down && !r.output && r.mode==NONE;
+}
 #ifdef OFFLINE
 #define gesture(g,k,r,m,d) gestureAt(g,k,r,m,d,0)
 #undef assert
@@ -133,6 +136,12 @@ int wmain(int argc,wchar_t **argv){
         return 0;
     }
     Route f=choose(k,true,false,false,100);
+    Route none={0};
+    assert(canIdle(none,false,false,false,0));
+    assert(!canIdle(none,true,false,false,0) && !canIdle(none,false,true,false,0));
+    assert(!canIdle(none,false,false,true,0) && !canIdle(none,false,false,false,'I'));
+    assert(!canIdle(f,false,false,false,0));
+    assert(!canIdle(((Route){NONE,100,VK_UP}),false,false,false,0));
     assert(f.mode==FLASH && f.output==VK_UP);
     assert(!releaseKey(f,false,true,false,115)); // quick tap still reaches the game
     assert(releaseKey(f,true,true,false,210) && releaseKey(f,true,false,false,120));
@@ -231,7 +240,10 @@ static DWORD WINAPI worker(void *p){
             AcquireSRWLockExclusive(&lock);active=false;target=local?fg:NULL;queue=(Gestures){0};ReleaseSRWLockExclusive(&lock);
             was=local&&held('1'); if(!local){Sleep(50);continue;}
         }
-        DWORD now=GetTickCount();bool one=held('1'),aim=held(VK_RBUTTON);
+        bool one=held('1');
+        // A delayed flashlight release or an outstanding station key still needs servicing.
+        if(canIdle(route,one,was,hook!=NULL,down)){Sleep(5);continue;}
+        DWORD now=GetTickCount();bool aim=held(VK_RBUTTON);
         bool modified=modkey(route.mode==RADIO || route.output==VK_LEFT);
         if(releaseKey(route,one,aim,modified,now) || (one&&!was&&route.output)){
             if(!send(route.output,true)){Sleep(5);continue;}

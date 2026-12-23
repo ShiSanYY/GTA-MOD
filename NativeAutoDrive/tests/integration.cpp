@@ -237,6 +237,11 @@ int main(int argc,char**){
     simulated={};frame();simulated.right=true;frame();step();CHECK(gear==2);
     simulated={};frame();simulated.right=true;frame();step();CHECK(gear==2);
     simulated={};frame();simulated.radio=simulated.left=true;frame();step();CHECK(gear==2);
+    simulated={};frame();simulated.wheel=simulated.left=true;frame();step();CHECK(gear==2);
+    simulated.wheel=false;frame();step();CHECK(gear==2); // Tab released first
+    simulated={};frame();simulated.left=true;frame();step();CHECK(gear==1);
+    simulated={};frame();simulated.wheel=simulated.right=true;frame();step();CHECK(gear==1);
+    simulated={};frame();simulated.right=true;frame();step();CHECK(gear==2);
     simulated={};frame();simulated.x=true;frame();step();CHECK(phase==2);
     CHECK(lastRing==0);
     controls.xSince=GetTickCount64()-300;frame();CHECK(lastRing==6);

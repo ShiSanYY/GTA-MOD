@@ -62,7 +62,11 @@ vise_status_t native(void*,W id,vise_native_ctx_v1* c){
     return VISE_OK;
 }
 void frame(unsigned mouse,bool tab=true,bool radio=false,bool focus=true){
-    disabled=0;session.sample({focus,tab,radio,mouse});
+    disabled=0;
+    session.poll(focus,[&](int key){
+        return key==VK_LBUTTON ? (mouse&1)!=0 : key==VK_RBUTTON ? (mouse&2)!=0 :
+               key==VK_TAB ? tab : key=='1' && radio;
+    });
 }
 void skip(){U before=picks;frame(0);frame(1);assert(picks==before && !disabled);frame(0);}
 }
@@ -92,6 +96,13 @@ int main(){
     assert(!registered && stops==1 && FreeLibrary(mod));
     puts("PASS Windows ASI load, wrong build rejection, VISE registration and shutdown");
     assert(vise_plugin_init(&host,&info)==VISE_OK);
+    int keyReads=0;
+    Session idle{};
+    auto keys=[&](int){++keyReads;return false;};
+    for(int i=0;i<100;i++)idle.poll(true,keys);
+    assert(keyReads==200 && !idle.last && !idle.owned);
+    idle.poll(false,keys);
+    assert(keyReads==200 && idle.last==3);
     frame(1);assert(!picks);frame(0);
     frame(1,false);frame(0,false);frame(2,false);frame(0,false);assert(!picks && !disabled);
     frame(1);assert(picks==1 && action==0x1dfc62af && disabled==1);

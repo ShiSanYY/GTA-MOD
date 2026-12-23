@@ -1,10 +1,12 @@
-# DriverWheel 0.1.0（已验收）
+# DriverWheel 0.1.1
+
+前台空闲时只采样两个鼠标键。检测到新按下后才查询 Tab，Tab 按住时再检查电台键。按住期间继续处理原有的攻击抑制。离线回归已通过，待实机验证。
 
 适用 Xbox Series 1.0.2.1、VODKA 0.9.1、VISE 0.9.5，使用本机 Tab、Mouse1/2、键盘驾驶。仅正式 plugins 中的 DriverWheel.asi 运行。启动后重绑按键或 F5 临时改为步行映射未覆盖，建议使用默认驾驶模式测试。
 
 普通驾驶位打开 Tab 装备轮盘，左键下一件、右键上一件。驾驶模式将鼠标从油门和刹车排除，轮盘打开时又禁用了车内射击和瞄准，导致两键没有回到扳机输入。可对照 [VODKA 0.9.0 键鼠处理](https://github.com/skuza-oss/vodka/blob/v0.9.0/crates/larp-hle/src/modules/gameinput/mnk.rs)。同版测试 driving_radial_wheel_uses_literal_buttons_without_lean_or_fire 预期左键没有扳机值，未覆盖鼠标切换道具。
 
-按游戏帧读取鼠标按下沿，仅在 Tab、前台、轮盘可见且驾驶员匹配时调用 PAD::SET_CONTROL_VALUE_NEXT_FRAME。HUD 只读字段参见 [mouselook.rs](https://github.com/skuza-oss/vodka/blob/v0.9.0/crates/larp-hle/src/mouselook.rs)，上一件和下一件动作参见 [native_actions.rs](https://github.com/skuza-oss/vodka/blob/v0.9.0/crates/larp-hle/src/native_actions.rs)。原版 shared.cs 中使用 hud_quick_select，billionairepenthouse.cs 中有同一 PAD 原生调用方式。保留游戏内原有可用道具限制，不模拟滚轮。仅对自己处理的按键在按住期间逐帧禁用相关车内攻击或瞄准。没有改动 NativeAutoDrive，其 Home 自动驾驶期间直接读取物理左右键，仍可能同时换档。短于一个游戏帧的点击可能漏读。
+按游戏帧读取鼠标按下沿，仅在 Tab、前台、轮盘可见且驾驶员匹配时调用 PAD::SET_CONTROL_VALUE_NEXT_FRAME。HUD 只读字段参见 [mouselook.rs](https://github.com/skuza-oss/vodka/blob/v0.9.0/crates/larp-hle/src/mouselook.rs)，上一件和下一件动作参见 [native_actions.rs](https://github.com/skuza-oss/vodka/blob/v0.9.0/crates/larp-hle/src/native_actions.rs)。原版 shared.cs 中使用 hud_quick_select，billionairepenthouse.cs 中有同一 PAD 原生调用方式。保留游戏内原有可用道具限制，不模拟滚轮。仅对自己处理的按键在按住期间逐帧禁用相关车内攻击或瞄准。与 NativeAutoDrive 0.2.6 配用时，按住 Tab 切装备不会同时换档。短于一个游戏帧的点击可能漏读。
 
 ## 构建与回退
 

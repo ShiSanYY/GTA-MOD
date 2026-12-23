@@ -9,7 +9,10 @@ struct State {
     float zoom=0, fov=50;
     Word fail=0;
 } s;
+unsigned opticsReads=0;
 vise_status_t native(void*,Word id,vise_native_ctx_v1* c) {
+    if(id==CAMERA::IS_FIRST_PERSON_AIM_CAM_ACTIVE || id==CAMERA::_GET_CAMERA_AIM_ZOOM_BLEND)
+        ++opticsReads;
     if(id==s.fail) return VISE_ERR_UNAVAILABLE;
     c->return_count=1;
     auto r=c->returns;
@@ -84,7 +87,9 @@ int main(){
     };
     check(.0015f,false);s.aiming=false;check(.0015f);
     s.pedAim=true;check(.0012f);s.pedAim=false;check(.0015f);
+    opticsReads=0;
     s.aiming=true;check(.0012f);s.first=true;check(.0012f);
+    assert(!opticsReads); // ordinary gun, already confirmed by aim camera
     s.rifle=true;check(.000225f);s.aiming=false;check(.000225f);
     for(int i=0;i<5000;i++)check(.000225f);
     s.first=false;s.zoom=.8f;check(.000225f);s.zoom=0;check(.0015f);

@@ -1,3 +1,7 @@
+# NativeAutoDrive 0.2.6 验证记录
+
+独立 ViceHook 与 VISE 模拟各 62 次更新，覆盖 Tab 左右键、先松 Tab、重新点击、调电台、手动接管和 HUD。Windows 加载卸载与 SDK 宿主通过。未启动游戏。
+
 # NativeAutoDrive 0.2.5 验证记录
 
 2026-12-23，VODKA 0.9.1，VISE 0.9.5，GTA VI 1.0.2.1。

@@ -33,8 +33,8 @@ if($Action -eq 'Install'){
         if((Get-DriverWheelHash "$runtime\$name") -ne $expected[$name]){throw "Review changed $name"}
     }
     $sha=Get-DriverWheelHash $source
-    if($sha -ne '88EE207DFE59BB4CC0ECE9ECF505B375E4CED1532CB1150FE26210648302ADAE'){throw 'Unverified build'}
-    $data=[ordered]@{version='0.1.0';path=$target;previous='absent';sha256=$sha;installed=(Get-Date -Format o);dependencies=$expected}
+    if($sha -ne '8DC84464E0B5EE6CE75B6BE76733DB8D22AA90EE7B2EB865328917DCDA17D5F8'){throw 'Unverified build'}
+    $data=[ordered]@{version='0.1.1';path=$target;previous='absent';sha256=$sha;installed=(Get-Date -Format o);dependencies=$expected}
     $data|ConvertTo-Json|Out-File -LiteralPath $record -NoClobber -Encoding utf8
     [IO.File]::Copy($source,$target,$false)
 }

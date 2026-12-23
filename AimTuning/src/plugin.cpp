@@ -1,4 +1,4 @@
-// AimTuning 0.1.4. Windows x64, VISE 0.9.5. See README.md for the exact host.
+// AimTuning 0.1.5. Windows x64, VISE 0.9.5. See README.md for the exact host.
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
@@ -88,20 +88,25 @@ Mode choose(bool available) {
     if(!available || api->is_menu_open(api->ctx,&menu)!=VISE_OK || menu) return Mode::Free;
     Result aim,fp,zoom,ped,weapon,test,sniper;
     if(!invoke(CAMERA::IS_AIM_CAM_ACTIVE,aim,1) ||
-       !invoke(CAMERA::IS_FIRST_PERSON_AIM_CAM_ACTIVE,fp,1) ||
-       !invoke(CAMERA::_GET_CAMERA_AIM_ZOOM_BLEND,zoom,1)) return Mode::Free;
-    const float blend=number(LONG(zoom.lo));
-    const bool zoomed=blend>0.01f && blend<=1.001f;
-    if(!invoke(CAMERA::IS_SCREEN_FADED_OUT,test,1) || test.lo ||
+       !invoke(CAMERA::IS_SCREEN_FADED_OUT,test,1) || test.lo ||
        !invoke(CAMERA::IS_CINEMATIC_CAM_RENDERING,test,1) || test.lo ||
        !invoke(STREAMING::IS_PLAYER_SWITCH_IN_PROGRESS,test,1) || test.lo ||
        !invoke(PLAYER::PLAYER_PED_ID,ped,2) || !ped.lo ||
-       !invoke(PED::IS_PED_DEAD_OR_DYING,test,1,ped.lo,ped.hi,1) || test.lo ||
-       (!aim.lo && !fp.lo && !zoomed &&
-         (!invoke(PED::_IS_PED_AIMING,test,1,ped.lo,ped.hi) || !test.lo)) ||
-       !invoke(WEAPON::GET_SELECTED_PED_WEAPON,weapon,1,ped.lo,ped.hi) || !Id(weapon.lo) ||
+       !invoke(PED::IS_PED_DEAD_OR_DYING,test,1,ped.lo,ped.hi,1) || test.lo) return Mode::Free;
+    bool zoomed=false;
+    auto readOptics=[&](){
+        if(!invoke(CAMERA::IS_FIRST_PERSON_AIM_CAM_ACTIVE,fp,1) ||
+           !invoke(CAMERA::_GET_CAMERA_AIM_ZOOM_BLEND,zoom,1)) return false;
+        const float blend=number(LONG(zoom.lo));
+        zoomed=blend>0.01f && blend<=1.001f;
+        return true;
+    };
+    if(!aim.lo && (!readOptics() || (!fp.lo && !zoomed &&
+        (!invoke(PED::_IS_PED_AIMING,test,1,ped.lo,ped.hi) || !test.lo)))) return Mode::Free;
+    if(!invoke(WEAPON::GET_SELECTED_PED_WEAPON,weapon,1,ped.lo,ped.hi) || !Id(weapon.lo) ||
        !invoke(WEAPON::_IS_WEAPON_SNIPER,sniper,1,Id(weapon.lo))) return Mode::Free;
     if(sniper.lo) {
+        if(aim.lo && !readOptics()) return Mode::Free;
         if(fp.lo || zoomed) return Mode::Scope;
         // Some optics narrow the rendered view without setting the first-person flag.
         Result fov;
@@ -114,10 +119,11 @@ Mode choose(bool available) {
     return invoke(WEAPON::IS_WEAPON_A_GUN,test,1,Id(weapon.lo)) && test.lo ? Mode::Normal : Mode::Free;
 }
 void VISE_CALL tick(void*,double) {
+    if(GetAsyncKeyState(VK_RBUTTON)>=0){gain.update(Mode::Free);return;}
     DWORD pid=0;
     GetWindowThreadProcessId(GetForegroundWindow(),&pid);
     auto down=[](int vk){return GetAsyncKeyState(vk)<0;};
-    const bool available=pid==GetCurrentProcessId() && down(VK_RBUTTON) &&
+    const bool available=pid==GetCurrentProcessId() &&
         !down(VK_TAB) && !down(VK_ESCAPE) && !down(VK_F10) &&
         !down(VK_OEM_4) && !down(VK_OEM_6);
     gain.update(choose(available));
@@ -131,7 +137,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host,vise_plugin_info_v1* info) {
     if(!vise_host_compatible(host)) return VISE_ERR_ABI_MISMATCH;
     if(!info || !host->log || !host->target_image || !host->register_tick ||
        !host->unregister_tick || !host->is_menu_open || !host->invoke_native) return VISE_ERR_NOT_SUPPORTED;
-    *info={sizeof *info,VISE_ABI_MAJOR,VISE_ABI_MINOR,sv("AimTuning"),sv("0.1.4"),sv("Local")};
+    *info={sizeof *info,VISE_ABI_MAJOR,VISE_ABI_MINOR,sv("AimTuning"),sv("0.1.5"),sv("Local")};
     api=host;
     vise_target_image_info_v1 target{};
     target.size=sizeof target;
@@ -142,7 +148,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host,vise_plugin_info_v1* info) {
     auto status=host->register_tick(host->ctx,tick,nullptr,&ticket);
     if(status==VISE_OK) {
         char msg[96];
-        snprintf(msg,sizeof msg,"[AimTuning] 0.1.4 ready: mouse only, scope %d%%, normal %d%%",scopePercent,normalPercent);
+        snprintf(msg,sizeof msg,"[AimTuning] 0.1.5 ready: mouse only, scope %d%%, normal %d%%",scopePercent,normalPercent);
         logLine(msg);
     }
     return status;

@@ -55,7 +55,7 @@ uint64_t lastLocalTick;
 volatile LONG listening, presses, involved, notice;
 volatile LONG manual, yielding;
 constexpr uint64_t disableAction=0xF863094301664992ULL;
-struct Buttons { bool left=false,right=false,x=false,move=false,radio=false; };
+struct Buttons { bool left=false,right=false,x=false,move=false,radio=false,wheel=false; };
 struct Controls {
     Buttons last{};
     uint64_t xSince=0;
@@ -64,7 +64,7 @@ struct Controls {
     bool sample(Buttons b,uint64_t now,bool driving){
         if(!b.x || !last.x) xSince=now;
         const bool cancel=(b.move&&!last.move)||(b.x&&now-xSince>=600);
-        if(driving && !cancel && !b.radio && b.left!=b.right){
+        if(driving && !cancel && !b.radio && !b.wheel && b.left!=b.right){
             if(b.left&&!last.left) --shift;
             if(b.right&&!last.right) ++shift;
         }
@@ -81,8 +81,10 @@ Buttons buttons(){
     GetWindowThreadProcessId(GetForegroundWindow(),&pid);
     if(pid!=GetCurrentProcessId()) return {};
     auto down=[](int vk){return GetAsyncKeyState(vk)<0;};
-    return {down(VK_LBUTTON),down(VK_RBUTTON),down('X'),
-            down('W')||down('A')||down('S')||down('D'),down('1')};
+    const bool left=down(VK_LBUTTON),right=down(VK_RBUTTON);
+    const bool click=left!=right;
+    return {left,right,down('X'),down('W')||down('A')||down('S')||down('D'),
+            click && (down('1')||down(VK_LEFT)),click && down(VK_TAB)};
 }
 #endif
 bool registered;
@@ -447,7 +449,7 @@ bool install() {
     keyboardHandlerRegister(key);
     registered=true;
     InterlockedExchange(&listening,1);
-    logLine("[NativeAutoDrive] 0.2.5 | Home | Mouse1 - / Mouse2 + | WASD / hold X exit | upper left / full opacity | cinematic passthrough");
+    logLine("[NativeAutoDrive] 0.2.6 | Home | Mouse1 - / Mouse2 + | WASD / hold X exit | Tab and radio passthrough");
     return true;
 }
 void run() {
@@ -463,7 +465,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host,vise_plugin_info_v1* info) {
     if(!info) return VISE_ERR_INVALID_ARG;
     if(!vise_host_compatible(host)) return VISE_ERR_ABI_MISMATCH;
     if(!host->query_capability || !host->register_hook) return VISE_ERR_NOT_SUPPORTED;
-    *info={sizeof(*info),VISE_ABI_MAJOR,VISE_ABI_MINOR,{"NativeAutoDrive",15},{"0.2.5",5},{"Local",5}};
+    *info={sizeof(*info),VISE_ABI_MAJOR,VISE_ABI_MINOR,{"NativeAutoDrive",15},{"0.2.6",5},{"Local",5}};
     viseHost=host;
     return VISE_OK;
 }

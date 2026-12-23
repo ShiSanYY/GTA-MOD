@@ -5,9 +5,9 @@ if($PSScriptRoot -ine 'E:\GTA\ModsDev\AimTuning'){throw 'Unexpected project path
 $r='E:\GTA\VODKA'
 $file="$r\plugins\AimTuning.asi"
 $src="$PSScriptRoot\dist\AimTuning.asi"
-$prior='D6CB989BF51AD68C51B50AAF4CA8C36078438A90270F694919A4E319E6CCCE1D'
-$backup='E:\GTA\GTA6-UserData\Backups\AimTuning-before-0.1.4'
-$sha='25B9424914B3A79ABF78E0D495C13CF10813F80184A7A523B5891D057982A71D'
+$prior='25B9424914B3A79ABF78E0D495C13CF10813F80184A7A523B5891D057982A71D'
+$backup='E:\GTA\GTA6-UserData\Backups\AimTuning-before-0.1.5'
+$sha='56448200FA8801CDFB43615380CAC8E03B480784C119A02622DCCB916D981F4F'
 $receipt="$PSScriptRoot\installation.json"
 $config=Get-Content -LiteralPath "$env:APPDATA\app.skuza.vodka\launcher-config.json" -Raw | ConvertFrom-Json
 if($config.paths.larpExe -ine "$r\vodka.exe" -or $config.paths.gameDir -ine 'E:\GTA\GTA6-UserData\Game-Plugins'){throw 'Launcher target changed'}
@@ -50,7 +50,7 @@ if($Action -eq 'Rollback'){
     if($saved.sha256 -ine $prior -or $saved.path -ine $file){throw 'Invalid rollback record'}
     Set-VerifiedVersion "$backup\AimTuning.asi" $sha $prior
     Copy-Item -LiteralPath "$backup\installation.json" -Destination $receipt
-    'Restored 0.1.3'
+    'Restored 0.1.4'
     return
 }
 if($Action -eq 'Restore'){
@@ -86,7 +86,7 @@ if($Action -eq 'Install'){
         [IO.File]::Copy($src,$file,$false)
         Confirm-File $file $sha
     }
-    [ordered]@{version='0.1.4';path=$file;before='absent';sha256=$sha;installed=(Get-Date -Format o);
+    [ordered]@{version='0.1.5';path=$file;before='absent';sha256=$sha;installed=(Get-Date -Format o);
         bindings=(Get-FileHash "$r\bindings.ini").Hash;previous=$backup;rollback='manage.ps1 Rollback'} |
         ConvertTo-Json | Set-Content -LiteralPath $receipt -Encoding utf8
 }
