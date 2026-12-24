@@ -8,7 +8,7 @@ function Compare-WumingFile([string]$File,[string]$Source){
     if((Get-FileHash -LiteralPath "$Folder\$File").Hash -ne (Get-FileHash -LiteralPath $Source).Hash){throw "Changed file $File"}
 }
 $manifest=Get-Content -LiteralPath "$PSScriptRoot\research\release.json" -Raw |ConvertFrom-Json -AsHashtable
-if($manifest.version -ne '0.6.10' -or $manifest.path -ine [IO.Path]::GetFullPath($Folder)){throw 'Release folder or version mismatch'}
+if($manifest.version -ne '0.6.11' -or $manifest.path -ine [IO.Path]::GetFullPath($Folder)){throw 'Release folder or version mismatch'}
 foreach($name in $manifest.files.Keys){
     if([IO.Path]::IsPathRooted($name) -or $name -match '\.\.'){throw 'Invalid manifest path'}
     if((Get-FileHash -LiteralPath "$Folder\$name").Hash -ne $manifest.files[$name]){throw "Installed file changed $name"}

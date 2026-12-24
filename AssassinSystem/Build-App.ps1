@@ -75,7 +75,7 @@ try{
             if((Get-FileHash "dist\$file").Hash -ne (Get-FileHash "$root\$file").Hash){throw "Build mismatch $file"}
         }
         Test-WumingConfig "$PSScriptRoot\dist"
-        'PASS Wuming 0.6.10 contract fork built'
+        'PASS Wuming 0.6.11 contract fork built'
     }
 }finally{
     $env:TEMP=$oldTemp

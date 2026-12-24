@@ -47,7 +47,7 @@ local CONFIG = {
 	women_guards = true,          -- when Lucia plays, a woman among the bodyguards (one whose
 	run_speed = 4.5,              -- metres a second on foot the detail calls running
 	spawn_cars = true,            -- cars too (the meet's car, the getaway car, a mark's own
-	setup_range = 170,            -- metres from the area at which the mark and detail arrive
+	setup_range = 310,            -- metres from the area at which the mark and detail arrive
 	getaway_heat = 4,             -- a file with this much heat or more leaves you a car
 }
 local CONTRACTS = require("contractor_files")
@@ -110,6 +110,11 @@ local px, py, pz = 0, 0, 0
 local have_pos = false
 local phase = "idle"            -- idle | travel | hunt | escape
 local job = nil
+local notifyAt,posAt=0,0
+local function notifyJob(active)
+    pcall(vise.events.emit,"wuming.job",active)
+    notifyAt=clock+1.5
+end
 local paying = nil
 local pay_at = nil
 local hud_title, hud_1, hud_2 = nil, "", ""
@@ -255,7 +260,10 @@ local function read_player()
 		player, have_pos = nil, false
 		return
 	end
-	player = ped
+	local same=player==ped
+    player = ped
+    if same and have_pos and not job and not app and not phone.pending and not phone.out and clock<posAt then return end
+    posAt=clock+0.2
 	local ok2, x, y, z = pcall(N, "ENTITY::GET_ENTITY_COORDS", "h,b->v3", ped, true)
 	have_pos = ok2 and number3(x, y, z)
 	if have_pos then
@@ -666,6 +674,7 @@ local function clear_job()
 		let_go()
 	end
 	job, phase, hud_title = nil, "idle", nil
+    notifyJob(false)
 	dirty = true
 end
 local function fail_job(text)
@@ -764,7 +773,12 @@ local function tick_travel()
 	hud_1 = string.format("前往标记区域（%d 米，%s）", math.floor(d), compass(job.x - px, job.y - py))
 	if d <= CONFIG.acquire_range then
         if not job.squad and job.c.kind~="snipe" and not job.c.own and spawning() then
-            if (job.landTries or 0)>36 then
+            job.localTries=(job.localTries or 0)
+            if job.lastTry~=job.landTries then
+                job.lastTry=job.landTries
+                job.localTries+=1
+            end
+            if job.localTries>36 then
                 clear_job()
                 sms("附近没有安全的陆地位置，可重新接单。",6)
             end
@@ -802,15 +816,12 @@ local function hunt_search()
 	end
 	if sq ~= nil then
 		local came = sq:came("mark")
-		if came == nil and clock - job.setup_at < 20 then
-			return
-		end
 		h = came and sq:get("mark") or nil
 		if h ~= nil and (CREW.dead(h) or CREW.in_water(h)) then
 			h = nil
 		end
 	end
-	h = h or (not job.c.own and find_mark() or nil)
+	h = h or (rules.allowCrowd(sq,job.c.own) and find_mark() or nil)
 	if h ~= nil then
 		lock_on(h)
 	elseif clock > job.look_stop then
@@ -1022,7 +1033,7 @@ end
 local function tick_outbreak()
     if not job.squad then
         local d=flat(job.x,job.y)
-        if d>CONFIG.acquire_range then
+        if d>235 then
             outbreak.panic(job,clock,player,CREW,N)
             job.tip="《生化泄露》前往标记区域，消灭全部 "..job.count.." 只丧尸。"
             hud_1=string.format("前往标记区域（%d 米）",math.floor(d))
@@ -1035,6 +1046,14 @@ local function tick_outbreak()
         end
         outbreak.start(job,CREW,N)
         job.squad.checkLand=true
+    end
+    -- Prepare early but keep navigation and the normal engagement radius.
+    if phase=="travel" and flat(job.x,job.y)>CONFIG.acquire_range then
+        outbreak.panic(job,clock,player,CREW,N)
+        hud_1=string.format("前往标记区域（%d 米）",math.floor(flat(job.x,job.y)))
+        return
+    end
+    if phase=="travel" then
         phase="hunt"
         waypoint(false)
         blip_off(job.blip_area)
@@ -1059,7 +1078,7 @@ local function await_site()
     local d=flat(job.x,job.y)
     if job.c.kind=="zombie" then outbreak.panic(job,clock,player,CREW,N) end
     hud_1=string.format("前往标记区域（%d 米）",math.floor(d))
-    if d>240 or clock<(job.resolveAt or 0) then return true end
+    if d>390 or clock<(job.resolveAt or 0) then return true end
     job.resolveAt=clock+1
     local x,y,z=SITES.resolve(job,N,CREW)
     if not x then
@@ -1084,7 +1103,7 @@ local function await_site()
     return false
 end
 local function tick_job()
-	if job.squad or job.target then
+	if job.target or (job.squad and job.squad.claimed and next(job.squad.claimed)) then
         local start=stamp()
         profile.tick(job,player,CREW,N,clock)
         local elapsed=stamp()-start
@@ -1134,7 +1153,8 @@ local function tick_job()
 		job.quiet = false
 	end
 	if job.squad ~= nil then
-		job.squad:tick(clock, player, stamp)
+		job.squad.guardSpawn=true
+        job.squad:tick(clock, player, stamp)
         if job.squad.checkLand then CREW.check_land(job.squad,clock) end
     end
     if job.c.chase then
@@ -1232,6 +1252,7 @@ local function take_job(o)
 		driver = math.random(100) <= o.c.driver, spin = math.random() * math.pi,
 		alarm = false, warned = false, found = false, bodies = {}, sus = 0,
 	}
+	notifyJob(true)
 	job.nest_pick = function(nx, ny, nz)
 		return nest_pick(nx, ny, nz)
 	end
@@ -1675,6 +1696,7 @@ vise.on_tick(function(dt)
 	tick += 1
 	clock += (type(dt) == "number" and dt > 0 and dt < 1) and dt or 1 / 30
 	read_player()
+    if job and clock>=notifyAt then notifyJob(true) end
     -- Coalesce same-frame credits and completion into one atomic save.
     -- Never submit a payment until the owed amount is recorded.
     if careerDirty and (not saveRetry or clock>=saveRetry) then
@@ -1722,7 +1744,8 @@ vise.on_tick(function(dt)
     end
     if not phone.out then phone.ent,phone.tries=nil,0 end
     local owner=priorApp
-    local ok,event,row=pcall(ListMenu.update)
+    local ok,event,row=true,nil,nil
+    if app then ok,event,row=pcall(ListMenu.update) end
     if not ok then app_close("menu error");event=nil end
 	local ks = KEYS.step(type(dt) == "number" and dt or 1 / 30)
 	if ks == "set" then
@@ -1752,7 +1775,8 @@ vise.on_tick(function(dt)
 		if not pcall(compose) then app_close("compose failed") end
         dirty=false
 	end
-	local rendered,problem=pcall(real_step)
+	local rendered,problem=true,nil
+    if app then rendered,problem=pcall(real_step) end
 	if app and (not rendered or not SCREEN.attached(app.hand)) then app_close("no display") end
     if not rendered and not draw_failed then log("FAULT phone "..tostring(problem));draw_failed=true end
 	tip_step()

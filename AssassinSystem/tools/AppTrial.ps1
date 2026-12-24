@@ -43,7 +43,7 @@ function Test-WumingConfig([string]$Folder){
     if(@(Get-ChildItem -LiteralPath "$Folder\scripts" -File -Filter '*.luau').Count -ne 1){throw 'Unexpected root script'}
 }
 function Get-AppNames {
-    'scripts\lib\wuming_profile.luau','scripts\lib\wuming_font_zh.luau'
+    'scripts\lib\wuming_picture.luau','scripts\lib\wuming_profile.luau','scripts\lib\wuming_font_zh.luau'
     'licenses\Leonida-Undead.txt'
     'vise.ini','scripts\wuming.luau','scripts\lib\wuming_rules.luau','scripts\lib\wuming_zombies.luau','scripts\lib\wuming.png','scripts\lib\wuming_sites.luau'
     'licenses\LICENSE.txt','licenses\ADDITIONAL-TERMS.txt','scripts\lib\list_menu_helpers.luau','scripts\lib\prompt_helpers.luau'

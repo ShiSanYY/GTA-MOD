@@ -75,7 +75,7 @@ local C = {
 	reinforce = 4,      -- security that comes up on deck when you do
 	brief_after = 6,    -- seconds after the contract is taken it is described
 	-- A chase:
-	chase_range = 170,  -- stream the sea around the player before releasing a moving boat
+	chase_range = 290,  -- stream the sea around the player before releasing a moving boat
 	cruise = 9.0,       -- metres a second the mark cruises at,
 	follow_speed = 14,  -- the security boat keeps up at up to this,
 	follow_gap = 14,    -- this many metres behind
@@ -1339,6 +1339,7 @@ local function show(text)
 	end
 end
 local function goal(job,line,line2)
+    if job.squad and job.squad.waitForView then return "请暂时移开视线或离目标位置稍远一些。" end
     if job.tip then return job.tip end
     if not line or line=="" then return nil end
     -- Keep the objective stable while moving. Do not rebuild it for every metre.

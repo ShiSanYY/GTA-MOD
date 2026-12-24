@@ -677,6 +677,19 @@ local function watch_late(self,clock,me)
     end
 end
 
+-- A remote model can stream normally. Defer the final native request if the
+-- player rushed the location before terrain or model streaming finished.
+function M.can_spawn(d,visible)
+    return d>=95 or (d>=15 and visible==false)
+end
+local function placement_clear(e,me)
+    local x,y=pos(me)
+    if not x then return false end
+    local d=math.sqrt((e.x-x)^2+(e.y-y)^2)
+    if d>=95 then return true end
+    local ok,visible=pcall(N,"CAMERA::IS_SPHERE_VISIBLE","v3,f32->b",e.x,e.y,e.z+1,e.kind=="ped" and 2 or 7)
+    return ok and M.can_spawn(d,visible)
+end
 function Squad:tick(clock, me, stamp)
     watch_late(self,clock,me)
 	-- Every model this squad needs is asked for at once, so they load side by side while the
@@ -728,6 +741,13 @@ function Squad:tick(clock, me, stamp)
                         if start and checked-start>10 then
                             vise.log(string.format("%stiming blocked %s check=%.1f ms",TAG,e.role,checked-start))
                         end
+                        return
+                    end
+                end
+                if self.guardSpawn then
+                    self.waitForView=not placement_clear(e,me)
+                    if self.waitForView then
+                        e.before=nil
                         return
                     end
                 end

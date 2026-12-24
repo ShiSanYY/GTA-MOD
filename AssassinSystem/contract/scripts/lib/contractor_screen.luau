@@ -461,7 +461,10 @@ local function rt_put(e, id)
 end
 
 -- Gives the display back: the game's own surface on the phone again, then ours released.
+local Picture=require("wuming_picture")
 local function real_end()
+    Picture.close()
+    rt.whole,rt.nextBand=nil,nil
 	if rt.id < 0 then
 		return
 	end
@@ -494,25 +497,19 @@ end
 
 -- A band as the plugin takes it: its ground, then boxes (20 hex digits each) and texts
 -- ("T", where, a dot's size, the colour, the words).
-local function band_items(bd)
-	local items = {}
-	local function add(s)
-		if s ~= nil then
-			items[#items + 1] = s
-		end
-	end
-	add(hexbox(0, bd.y0, 230, bd.y1 - bd.y0, BG[1], BG[2], BG[3], 255))
+local function paint_band(bd,emit)
+    emit(0, bd.y0, 230, bd.y1 - bd.y0, BG[1], BG[2], BG[3], 255)
 	for _, o in bd.ops do
 		local kind = o[1]
 		if kind == 1 then
-			add(hexbox(o[2], o[3], o[4], o[5], o[6], o[7], o[8], o[9]))
+			emit(o[2], o[3], o[4], o[5], o[6], o[7], o[8], o[9])
 		elseif kind == 2 then
 			-- A row of square dabs.
 			local t = o[10]
 			local dx, dy = o[4] - o[2], o[5] - o[3]
 			local n = math.max(1, math.ceil(math.max(math.abs(dx), math.abs(dy)) / t))
 			for i = 0, n do
-				add(hexbox(o[2] + dx * i / n - t / 2, o[3] + dy * i / n - t / 2, t, t, o[6], o[7], o[8], o[9]))
+				emit(o[2] + dx * i / n - t / 2, o[3] + dy * i / n - t / 2, t, t, o[6], o[7], o[8], o[9])
 			end
         else
             local x,y,words,k=o[2],o[3],o[4],o[9]
@@ -522,13 +519,20 @@ local function band_items(bd)
                 local gl=if wide then font[ch] else GLYPH[code-31]
                 assert(gl,"font missing "..ch)
                 for j=1,#gl,4 do
-                    add(hexbox(x+gl[j]*k,y+(gl[j+1]+(wide and 0 or 4))*k,gl[j+2]*k,gl[j+3]*k,o[5],o[6],o[7],o[8]))
+                    emit(x+gl[j]*k,y+(gl[j+1]+(wide and 0 or 4))*k,gl[j+2]*k,gl[j+3]*k,o[5],o[6],o[7],o[8])
                 end
                 x+=(wide and 16 or 6)*k
             end
         end
 	end
-	return items
+end
+local function band_items(bd)
+    local items={}
+    paint_band(bd,function(...)
+        local item=hexbox(...)
+        if item then table.insert(items,item) end
+    end)
+    return items
 end
 
 -- Queues them in lists ("B" to "E") of at most 320 boxes (the game takes 400 a frame): boxes
@@ -579,6 +583,9 @@ end
 
 -- Every tick. App open and phone in hand: the surface on the phone and the page on it.
 -- Otherwise the phone's own screen is given back.
+function M.picture(surface,upload)
+    return Picture.page(surface,bands,gen,paint_band,BG,upload)
+end
 local function real_step()
     local show=app~=nil and rt.fail<2 and phone.out and phone.ent~=nil and not phone.veh and not phone.car
 	if not show then
@@ -635,6 +642,13 @@ local function real_step()
     else
         if gen~=rt.gen or tick%900==0 then
             if tick%900==0 then table.clear(rt.painted) end
+            local full=M.picture(rt.id,vise.gameui and vise.gameui.picture_rgba)
+            if full==true then return end
+            rt.whole=full~=nil
+            if full then
+                rt.gen,rt.nextBand,rt.queue,rt.at=gen,nil,full,1
+                return
+            end
             rt.gen,rt.nextBand=gen,1
             for i=#bands+1,#rt.painted do rt.painted[i]=nil end
         end
@@ -665,6 +679,7 @@ function M.compose(S)
 end
 function M.step(S)
 	take(S)
+    if app and phone.out then KEYS.guard(true) end
 	real_step()
 end
 M.stop = real_end
@@ -672,6 +687,7 @@ function M.attached(ent)
     return rt.id>=0 and rt.ent==ent
 end
 function M.details_sent()
+    if rt.whole then return rt.gen==gen and rt.at>#rt.queue and not rt.live end
     -- Bands 1-4 include the job title, pay, location and objective.
     return rt.gen==gen and rt.nextBand~=nil and
         (rt.nextBand>5 or (rt.nextBand==5 and rt.at>#rt.queue and not rt.live))

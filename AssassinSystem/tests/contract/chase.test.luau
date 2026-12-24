@@ -19,7 +19,7 @@ T.test("both offshore chases wait for nearby loaded water and spawn at the measu
         T.equal(tick(1,160),nil);T.equal(j.squad,nil)
         T.fake("WATER::GET_WATER_HEIGHT","b",true)
         T.fake_out_buf("WATER::GET_WATER_HEIGHT",3,"f32",1.25)
-        T.equal(tick(2,150),nil)
+        T.equal(tick(2,260),nil)
         T.equal(j.squad.list[1].role,"ride")
         T.equal(j.squad.list[1].z,1.75)
         T.equal(Y.chase_status(j,2,C),"waiting")

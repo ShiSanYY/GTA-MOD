@@ -4,7 +4,11 @@ Based on The Contractor by ZazaTsar. Copyright (C) 2026 ZazaTsar.
 
 AssassinSystem 项目以 [The Contractor v2.0 beta 9](https://github.com/ZazaTsar/the-contractor/releases/tag/v2.0-beta.9) 主脚本为基础修改，使用独立名称及图标。手机与委托改编代码按 [GPL-3.0-only](contract/licenses/LICENSE.txt) 和 [附加条款](contract/licenses/ADDITIONAL-TERMS.txt) 提供完整源码。第三方运行库和辅助插件单独导入。
 
-日常版 0.6.10 已安装，维护源码位于 contract/scripts。快艇目标确认后立即显示跟随红点，异常位置会重新核对。详见[海上目标维护记录](research/contract.md)。
+日常版 0.6.11 已安装，维护源码位于 contract/scripts。快艇目标确认后立即显示跟随红点，异常位置会重新核对。详见[海上目标维护记录](research/contract.md)。
+
+0.6.11 把普通目标的准备距离调至 310 米，丧尸调至 235 米，快艇在 290 米内确认海面。地标从 390 米开始核对。地面和水位仍需游戏加载。距离不足 95 米且在镜头内时延后创建，不足 15 米时先远离。丧尸保留 70 米激活范围。进入视野保护时按提示稍微远离并移开镜头。任务进行中通过 wuming.job 通知追杀脚本暂缓新一轮。两个脚本可以单独使用。
+
+手机按 [The Contractor PR 12](https://github.com/ZazaTsar/the-contractor/pull/12) 的思路复用中文绘制逻辑，使用两个轮转的图片槽。上传失败回退到分段绘制。参考 [PR 13](https://github.com/ZazaTsar/the-contractor/pull/13) 仅在应用打开时屏蔽原版手机的额外菜单键。这两项是社区提案，未升级加载器。
 
 每轮提供一单普通暗杀和一单《生化泄露》，列表顺序随机，同时只能接一单。完成后可立即接取下一单。普通暗杀有 27 份模板，报酬每人 500～2000，部分委托有两名目标。击杀方式和距离不限。关闭 VISE 角色生成时只提供普通暗杀。旧远程狙击任务已停用，原有生涯记录保留。
 
@@ -18,9 +22,11 @@ AssassinSystem 项目以 [The Contractor v2.0 beta 9](https://github.com/ZazaTsa
 
 ## 正式安装与回退
 
-直接使用日常 VODKA 启动器。E:\GTA\VODKA 下的 scripts\wuming.luau 由 VISE 0.9.5 加载。plugins 中保留原有 Kerosene、BlackGear、NativeAutoDrive 和 Kerosene 个人配置，mods 中保留原生 DLL。首次正式结算会建立独立的 scripts\.data\wuming.json。0.6.10 已通过离线验证，快艇生成和地图标记尚待实机确认。
+直接使用日常 VODKA 启动器。E:\GTA\VODKA 下的 scripts\wuming.luau 由 VISE 0.9.5 加载。plugins 中保留原有 Kerosene、BlackGear、NativeAutoDrive 和 Kerosene 个人配置，mods 中保留原生 DLL。首次正式结算会建立独立的 scripts\.data\wuming.json。0.6.11 已在两个 VISE 离线版本通过 58 项测试。目标加载、手机贴图及按键效果尚待实机确认。
 
-**仅回退 0.6.10**　正常退出游戏，核对 E:\GTA\GTA6-UserData\Backups\AssassinSystem-0.6.10\update.json。仅当四个正式脚本的 SHA-256 等于 after、备份等于 before 时，按相对路径将四个脚本恢复到 E:\GTA\VODKA，最后复制 scripts\wuming.luau。按 release-0.6.9.json 校验旧版。不要改动 scripts\.data、加载器或其他插件。源码和 Verify-Release.ps1 对应 0.6.10，回退后会报告版本差异。AssassinSystem-0.6.9 内为更早的任务池改动，不能用于单独回退快艇修复。
+**回退 0.6.11**　退出游戏，按 E:\GTA\GTA6-UserData\Backups\Patrol-1.1.0-Wuming-0.6.11\update.json 核对正式文件 after 与 original 中的 before。路径缺失、哈希不符或已有后续改动时停止。仅回退无名时选择六个旧脚本及新增的 wuming_picture.luau。按相对路径恢复旧脚本，最后恢复 wuming.luau，再移出新增模块并核对 release-0.6.10.json。不要覆盖个人进度、配置或框架。Verify-Release.ps1 校验当前版，回退后请使用对应版本清单。
+
+**从 0.6.10 继续回退到 0.6.9**　正常退出游戏，核对 E:\GTA\GTA6-UserData\Backups\AssassinSystem-0.6.10\update.json。仅当四个正式脚本的 SHA-256 等于 after、备份等于 before 时，按相对路径将四个脚本恢复到 E:\GTA\VODKA，最后复制 scripts\wuming.luau。按 release-0.6.9.json 校验旧版。不要改动 scripts\.data、加载器或其他插件。源码和 Verify-Release.ps1 对应 0.6.10，回退后会报告版本差异。AssassinSystem-0.6.9 内为更早的任务池改动，不能用于单独回退快艇修复。
 
 **旧加载器回退**　原 ViceHook 0.13.0、迁移前文件清单和独立测试中的个人数据差异保存在 E:\GTA\GTA6-UserData\Backups\AssassinSystem-0.6.8。original 目录也是其他项目独立测试的依赖。Restore-Previous.ps1 只针对初次迁移，遇到后来安装的负伤动画等新依赖会停止。需要恢复迁移前环境时，退出游戏，在本项目目录用 PowerShell 7 运行 `.\Restore-Previous.ps1` 检查，确认要停用无名及 VISE 后执行 `.\Restore-Previous.ps1 -Apply`。新装脚本、插件或文件版本差异可能需要人工核对。回退保留现有个人设置与进度。
 

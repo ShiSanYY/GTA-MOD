@@ -152,3 +152,27 @@ T.test("original phone, crew, car and event libraries load",function()
         T.equal(type(require(name)),"table",name)
     end
 end)
+
+T.test("Chinese briefing pages fit the tick budget and submit one whole picture",function()
+    T.truthy(init())
+    local state={phone={},save={done=0,hits=0,earned=0,owed=0},phase="idle",tick=1,clock=0,spawn=true}
+    for _,i in {1,27,33} do
+        state.app={page="confirm",sel=1,offer={index=i,c=files[i],who="马可·贝克",where="200 米 东北",pay=1250}}
+        screen.compose(state)
+        local uploads=0
+        local function upload(name,w,h,buf)
+            uploads+=1
+            return "0x1234"
+        end
+        for step=1,24 do
+            T.wait(30)
+            local result=screen.picture(25,upload)
+            T.truthy(result,"unexpected fallback")
+            if result~=true then
+                T.equal(#result,4)
+                break
+            end
+        end
+        T.equal(uploads,1)
+    end
+end)

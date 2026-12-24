@@ -1,6 +1,10 @@
 -- AssassinSystem changes to The Contractor by ZazaTsar. GPL-3.0-only.
 local Rules={}
 local OFFER_LIMIT=2
+-- A delayed asynchronous mark may still appear after a camera or terrain wait.
+function Rules.allowCrowd(squad,own)
+    return squad==nil and not own
+end
 local function enabled(category)
     return category=="hit" or category=="zombie"
 end

@@ -385,4 +385,18 @@ function M.summary()
 end
 
 M.ROWS = BACK_ROW
+-- The Contractor PR #13. Only mask unused phone actions during an open page.
+local guardIds={}
+function M.guard(active)
+    if not active then return end
+    if #guardIds==0 then
+        for _,name in {"INPUT_FRONTEND_X","INPUT_GAME_MENU_OPTION","INPUT_SCRIPT_RLEFT",
+            "INPUT_FRONTEND_Y","INPUT_GAME_MENU_EXTRA_OPTION","INPUT_SCRIPT_RUP"} do
+            table.insert(guardIds,vise.joaat(name))
+        end
+    end
+    for _,id in guardIds do
+        pcall(vise.native.call,"PAD::DISABLE_CONTROL_ACTION","i32,u32,b->",0,id,false)
+    end
+end
 return M
