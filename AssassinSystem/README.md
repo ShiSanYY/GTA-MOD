@@ -2,9 +2,20 @@
 
 Based on The Contractor by ZazaTsar. Copyright (C) 2026 ZazaTsar.
 
+Modified by ShiSanYY. 本修改版由 ShiSanYY 独立维护，原作者未参与发行。
+
 AssassinSystem 项目以 [The Contractor v2.0 beta 9](https://github.com/ZazaTsar/the-contractor/releases/tag/v2.0-beta.9) 主脚本为基础修改，使用独立名称及图标。手机与委托改编代码按 [GPL-3.0-only](contract/licenses/LICENSE.txt) 和 [附加条款](contract/licenses/ADDITIONAL-TERMS.txt) 提供完整源码。第三方运行库和辅助插件单独导入。
 
-日常版 0.6.11 已安装，维护源码位于 contract/scripts。快艇目标确认后立即显示跟随红点，异常位置会重新核对。详见[海上目标维护记录](research/contract.md)。
+日常版 0.6.11 已安装，维护源码位于 contract/scripts。快艇目标确认后立即显示跟随红点，异常位置会重新核对。详细实机记录保存在本机的 research/contract.md。
+
+## 接单与结算
+
+步行自由探索时拿出游戏手机，点「无名」或按 Q、鼠标 5 键、手柄 RB / R1。选择任务先看报酬、时限、方位和目标信息，摆脱通缉后选择「接单并导航」。驾驶、乘车或停车时无法打开应用。上车会关掉菜单，任务和导航继续。下车后可重新导航或放弃委托。
+
+- 同一轮重新预览会保留模板、单价和数量，随机地点可能改变。接单后开始倒计时，按脚本运行秒数计算，路程和等待生成也占时间。死亡、超时和主动放弃计失败。完成后可立即接下一单。
+- 普通暗杀限时 7～30 分钟。只有无护卫、不驾车的普通街头目标才可能成对出现。双目标每人结算一次，两人都解决才算完成一单。保镖无需全灭。没有额外的评分折扣或撤离结算环节。
+- 《生化泄露》按每只 500 美元计算，全部清除后一次付清。收支和生涯记录独立保存，当前委托不跨重启。现金到账未确认时保留应付款，重新打开应用会重试。
+- 执行委托期间通知配套的赏金猎人脚本暂缓派出新一队。已出现的猎人不会因此消失。
 
 0.6.11 把普通目标的准备距离调至 310 米，丧尸调至 235 米，快艇在 290 米内确认海面。地标从 390 米开始核对。地面和水位仍需游戏加载。距离不足 95 米且在镜头内时延后创建，不足 15 米时先远离。丧尸保留 70 米激活范围。进入视野保护时按提示稍微远离并移开镜头。任务进行中通过 wuming.job 通知追杀脚本暂缓新一轮。两个脚本可以单独使用。
 
@@ -18,8 +29,6 @@ AssassinSystem 项目以 [The Contractor v2.0 beta 9](https://github.com/ZazaTsa
 
 已汉化无名应用及任务提示。任务结束后保留现场尸体，确认接取《生化泄露》时立即疏散原任务点半径 200 米内已加载的人类 NPC，任务期间继续处理新进入的人和仍停在原地的人。追出任务区域的丧尸周围仍保留 30 米恐慌范围。警察无法脱离且附近有丧尸时允许还击。对主角直接击杀的任务目标、护卫及丧尸，按本次击杀前后的个人犯罪档案变化进行修正，不调整警方通缉。具体边界和验证状态见开发说明。
 
-步行自由探索时拿出手机，选择「无名」或按 Q / RB。驾驶、乘车或停车时不可打开。上车后关闭菜单，保留任务和导航。
-
 ## 正式安装与回退
 
 直接使用日常 VODKA 启动器。E:\GTA\VODKA 下的 scripts\wuming.luau 由 VISE 0.9.5 加载。plugins 中保留原有 Kerosene、BlackGear、NativeAutoDrive 和 Kerosene 个人配置，mods 中保留原生 DLL。首次正式结算会建立独立的 scripts\.data\wuming.json。0.6.11 已在两个 VISE 离线版本通过 58 项测试。目标加载、手机贴图及按键效果尚待实机确认。
@@ -32,7 +41,8 @@ AssassinSystem 项目以 [The Contractor v2.0 beta 9](https://github.com/ZazaTsa
 
 ## 验证与维护
 
-- 手机正式源码在 contract。使用 PowerShell 7 执行 Build-App.ps1 -CheckOnly 做离线回归，执行 Verify-Release.ps1 校验已安装文件和正式两单规则。两者均不启动游戏。详见[维护记录](research/contract.md)。
+- 使用稀疏检出时，在仓库根目录执行 `git sparse-checkout add '/AssassinSystem/'`。手机正式源码在 contract。使用 PowerShell 7 在本项目目录执行 `./Build-App.ps1 -CheckOnly` 做离线回归，执行 `./Verify-Release.ps1` 校验已安装文件和正式两单规则。两者均不启动游戏。本机的 contract/vise.ini、research/release.json 和外部依赖不随仓库分发。
+- 历史 app 仅用于 0.3.1 回归。测试前在本项目目录运行 `./tools/Build-PhoneBands.ps1 -OutputFile "$PWD/app/scripts/lib/wuming_art.luau"` 生成旧手机界面。tests/trial-offers 只用于隔离环境的 FixedOrder 模式，日常版本使用随机顺序。
 - 正式环境不安装早期随机追杀 ASI、观察工具、调试配置或测试进度。src、app、tests 以及对应的构建脚本保留用于历史回归。原测试入口已退役。
 - build/route-scripts 是其他项目仍使用的游戏脚本参考。不得将其当作普通构建缓存删除。游戏资源、原始脚本导出、存档、日志和测试副本不随 MOD 分发。
 
