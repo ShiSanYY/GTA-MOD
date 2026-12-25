@@ -12,6 +12,13 @@ V=P('E:/GTA/VODKA')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def require(value,reason):
  if not value:raise ValueError(reason)
+def trial_radio(v):
+ # The isolated trial still expects a VODKA DLL, not the VISE replacement.
+ p=v/'mods/RadioWheel.dll'
+ if p.exists():return p
+ p=v.parent/'GTA6-UserData/Backups/RadioInput-0.2.0/RadioWheel.dll'
+ require(p.is_file() and p.resolve()==p and sha(p)=='3919e3e51d8825768c83a864d102aff19a72407072c2fd973ca77b81f38523ab',p)
+ return p
 def fetch(info):
  p=B/'packages'/info['url'].split('/')[-1]
  if not p.exists():
@@ -49,7 +56,7 @@ if __name__=='__main__':
  local('ViceHook.ini',V/('ViceHook.ini' if vise else 'mods/ViceHook.ini'))
  for n in ['Kerosene.asi','BlackGear.asi','NativeAutoDrive.asi']:
   local('plugins/'+n,asi_dir/n)
- local('mods/RadioWheel.dll',V/'mods/RadioWheel.dll')
+ local('mods/RadioWheel.dll',trial_radio(V))
  for p in sorted((asi_dir/'Kerosene').rglob('*')):
   if p.is_file() and p.suffix.lower() not in ['.dll','.asi','.exe','.bat','.sh','.log','.zip']:
    local('plugins/'+p.relative_to(asi_dir).as_posix(),p)
